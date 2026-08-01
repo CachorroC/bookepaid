@@ -15,10 +15,16 @@ import { z } from 'zod';
  */
 let client: GoogleGenAI | null = null;
 
-export function getGenAIClient(): GoogleGenAI {
+export function getGenAIClient (): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if ( !apiKey ) {
+    throw new Error( 'GEMINI_API_KEY missing' );
+  }   // fail loudly instead of silently falling back to ADC
+
   if ( !client ) {
     client = new GoogleGenAI( {
-      apiKey: process.env.GEMINI_API_KEY
+      apiKey
     } );
   }
 

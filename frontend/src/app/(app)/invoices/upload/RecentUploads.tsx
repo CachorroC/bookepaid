@@ -5,6 +5,22 @@ import { useEffect, useState } from 'react';
 import styles from './RecentUploads.module.css';
 import type { RecentInvoice } from './types';
 
+/**
+ * Dates are stored as `@db.Date` (date-only, no time). Formatting via plain
+ * `toLocaleDateString()` shifts by a day in any timezone behind UTC, since
+ * the value parses to UTC midnight — read the UTC calendar fields directly
+ * instead of letting the browser convert to local time.
+ */
+function formatDate( isoDate: string ): string {
+  const date = new Date( isoDate );
+
+  return date.toLocaleDateString(
+    undefined, {
+      timeZone: 'UTC',
+    }
+  );
+}
+
 function formatMoney( value: number ): string {
   return new Intl.NumberFormat(
     'en-AU', {
@@ -78,8 +94,7 @@ export function RecentUploads( {
                     <div className={styles.rowInfo}>
                       <span className={styles.rowSupplier}>{invoice.supplier}</span>
                       <span className={styles.rowMeta}>
-                        {new Date( invoice.date )
-                          .toLocaleDateString()} ·{' '}
+                        {formatDate( invoice.date )} ·{' '}
                         {invoice.lineItemCount} item
                         {invoice.lineItemCount === 1
                           ? ''

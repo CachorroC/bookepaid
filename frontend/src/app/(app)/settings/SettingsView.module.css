@@ -1,0 +1,8 @@
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-24);
+  letter-spacing: -0.025em;
+  margin: 0;
+}

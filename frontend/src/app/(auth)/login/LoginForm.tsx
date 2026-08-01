@@ -1,152 +1,207 @@
-"use client";
+'use client';
 
-import { useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { signIn } from 'next-auth/react';
 
-import { Alert } from "#@/components/ui/Alert/Alert";
-import { Button } from "#@/components/ui/Button/Button";
-import { FormField } from "#@/components/ui/FormField/FormField";
-import { Input } from "#@/components/ui/Input/Input";
-import { Select } from "#@/components/ui/Select/Select";
-import {
-  RESTAURANT_TYPE_OPTIONS,
+import { Alert } from '#@/components/ui/Alert/Alert';
+import { Button } from '#@/components/ui/Button/Button';
+import { FormField } from '#@/components/ui/FormField/FormField';
+import { Input } from '#@/components/ui/Input/Input';
+import { Select } from '#@/components/ui/Select/Select';
+import { RESTAURANT_TYPE_OPTIONS,
   fieldErrorsFrom,
   signinSchema,
-  signupSchema,
-} from "#@/lib/validation/auth";
+  signupSchema, } from '#@/lib/validation/auth';
 
-import styles from "./LoginForm.module.css";
+import styles from './LoginForm.module.css';
 
-type Mode = "signin" | "signup";
+type Mode = 'signin' | 'signup';
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl = searchParams.get( 'callbackUrl' ) || '/dashboard';
 
-  const [mode, setMode] = useState<Mode>("signin");
-  const isSignUp = mode === "signup";
+  // Lets the landing page's "Start free" CTA deep-link straight to the
+  // signup tab via `?mode=signup`, same lazy-initializer pattern as
+  // `formNotice` below.
+  const [
+    mode,
+    setMode
+  ] = useState<Mode>( () => {
+    return searchParams.get( 'mode' ) === 'signup'
+      ? 'signup'
+      : 'signin';
+  }, );
+  const isSignUp = mode === 'signup';
 
-  const [businessName, setBusinessName] = useState("");
-  const [businessType, setBusinessType] = useState(
-    RESTAURANT_TYPE_OPTIONS[0].value,
-  );
-  const [ownerName, setOwnerName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [
+    businessName,
+    setBusinessName
+  ] = useState( '' );
+  const [
+    businessType,
+    setBusinessType
+  ] = useState( RESTAURANT_TYPE_OPTIONS[ 0 ].value, );
+  const [
+    ownerName,
+    setOwnerName
+  ] = useState( '' );
+  const [
+    email,
+    setEmail
+  ] = useState( '' );
+  const [
+    password,
+    setPassword
+  ] = useState( '' );
 
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [
+    fieldErrors,
+    setFieldErrors
+  ] = useState<Record<string, string>>( {} );
+  const [
+    formError,
+    setFormError
+  ] = useState<string | null>( null );
   // Derived directly from the URL (no effect needed): set once on first
   // render when redirected here from a successful password reset.
-  const [formNotice, setFormNotice] = useState<string | null>(() =>
-    searchParams.get("reset") === "success"
-      ? "Password reset. Sign in with your new password."
-      : null,
-  );
-  const [submitting, setSubmitting] = useState(false);
+  const [
+    formNotice,
+    setFormNotice
+  ] = useState<string | null>( () => {
+    return searchParams.get( 'reset' ) === 'success'
+      ? 'Password reset. Sign in with your new password.'
+      : null;
+  }, );
+  const [
+    submitting,
+    setSubmitting
+  ] = useState( false );
 
-  function switchMode(next: Mode) {
-    setMode(next);
-    setFieldErrors({});
-    setFormError(null);
-    setFormNotice(null);
+  function switchMode( next: Mode ) {
+    setMode( next );
+    setFieldErrors( {} );
+    setFormError( null );
+    setFormNotice( null );
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit( event: FormEvent<HTMLFormElement> ) {
     event.preventDefault();
-    setFormError(null);
-    setFormNotice(null);
+    setFormError( null );
+    setFormNotice( null );
 
-    if (isSignUp) {
-      const parsed = signupSchema.safeParse({
+    if ( isSignUp ) {
+      const parsed = signupSchema.safeParse( {
         businessName,
         businessType,
         ownerName,
         email,
         password,
-      });
-      if (!parsed.success) {
-        setFieldErrors(fieldErrorsFrom(parsed.error));
+      } );
+
+      if ( !parsed.success ) {
+        setFieldErrors( fieldErrorsFrom( parsed.error ) );
+
         return;
       }
-      setFieldErrors({});
-      setSubmitting(true);
+
+      setFieldErrors( {} );
+      setSubmitting( true );
 
       try {
-        const response = await fetch("/api/auth/signup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(parsed.data),
-        });
+        const response = await fetch(
+          '/api/auth/signup', {
+            method : 'POST',
+            headers: {
+              'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify( parsed.data ),
+          } 
+        );
 
-        if (!response.ok) {
-          const body = (await response.json().catch(() => null)) as {
-            error?: string;
-          } | null;
-          setFormError(
-            body?.error ?? "Could not create your account. Please try again.",
-          );
-          setSubmitting(false);
+        if ( !response.ok ) {
+          const body = ( await response.json()
+            .catch( () => {
+              return null;
+            } ) ) as {
+              error?: string;
+            } | null;
+          setFormError( body?.error ?? 'Could not create your account. Please try again.', );
+          setSubmitting( false );
+
           return;
         }
 
         // Sign-up succeeds with a password the user just set — auto sign
         // them in and continue straight to onboarding (S5, not yet built —
         // acceptable to route there now per the S4 brief).
-        const signInResult = await signIn("credentials", {
-          email: parsed.data.email,
-          password: parsed.data.password,
-          redirect: false,
-        });
+        const signInResult = await signIn(
+          'credentials', {
+            email   : parsed.data.email,
+            password: parsed.data.password,
+            redirect: false,
+          } 
+        );
 
-        if (signInResult?.error) {
-          switchMode("signin");
-          setFormNotice("Account created. Please sign in.");
-          setSubmitting(false);
+        if ( signInResult?.error ) {
+          switchMode( 'signin' );
+          setFormNotice( 'Account created. Please sign in.' );
+          setSubmitting( false );
+
           return;
         }
 
-        router.push("/onboarding");
+        router.push( '/onboarding' );
       } catch {
-        setFormError("Something went wrong. Please try again.");
-        setSubmitting(false);
+        setFormError( 'Something went wrong. Please try again.' );
+        setSubmitting( false );
       }
+
       return;
     }
 
-    const parsed = signinSchema.safeParse({ email, password });
-    if (!parsed.success) {
-      setFieldErrors(fieldErrorsFrom(parsed.error));
+    const parsed = signinSchema.safeParse( {
+      email,
+      password 
+    } );
+
+    if ( !parsed.success ) {
+      setFieldErrors( fieldErrorsFrom( parsed.error ) );
+
       return;
     }
-    setFieldErrors({});
-    setSubmitting(true);
+
+    setFieldErrors( {} );
+    setSubmitting( true );
 
     try {
-      const result = await signIn("credentials", {
-        email: parsed.data.email,
-        password: parsed.data.password,
-        redirect: false,
-      });
+      const result = await signIn(
+        'credentials', {
+          email   : parsed.data.email,
+          password: parsed.data.password,
+          redirect: false,
+        } 
+      );
 
-      if (result?.error) {
-        if (result.code === "MUST_RESET_PASSWORD") {
-          router.push(
-            `/reset-password?email=${encodeURIComponent(parsed.data.email)}`,
-          );
+      if ( result?.error ) {
+        if ( result.code === 'MUST_RESET_PASSWORD' ) {
+          router.push( `/reset-password?email=${ encodeURIComponent( parsed.data.email ) }`, );
+
           return;
         }
-        setFormError("Incorrect email or password.");
-        setSubmitting(false);
+
+        setFormError( 'Incorrect email or password.' );
+        setSubmitting( false );
+
         return;
       }
 
-      router.push(callbackUrl);
+      router.push( callbackUrl );
     } catch {
-      setFormError("Something went wrong. Please try again.");
-      setSubmitting(false);
+      setFormError( 'Something went wrong. Please try again.' );
+      setSubmitting( false );
     }
   }
 
@@ -154,12 +209,14 @@ export function LoginForm() {
     <>
       <div className={styles.header}>
         <h1 className={styles.title}>
-          {isSignUp ? "Create your account" : "Welcome back"}
+          {isSignUp
+            ? 'Create your account'
+            : 'Welcome back'}
         </h1>
         <p className={styles.subtitle}>
           {isSignUp
-            ? "Tell us about your business — your first dashboard is about a minute away."
-            : "Sign in to pick up where you left off."}
+            ? 'Tell us about your business — your first dashboard is about a minute away.'
+            : 'Sign in to pick up where you left off.'}
         </p>
       </div>
 
@@ -171,7 +228,9 @@ export function LoginForm() {
           active={!isSignUp}
           role="tab"
           aria-selected={!isSignUp}
-          onClick={() => switchMode("signin")}
+          onClick={() => {
+            return switchMode( 'signin' );
+          }}
         >
           Sign in
         </Button>
@@ -182,74 +241,88 @@ export function LoginForm() {
           active={isSignUp}
           role="tab"
           aria-selected={isSignUp}
-          onClick={() => switchMode("signup")}
+          onClick={() => {
+            return switchMode( 'signup' );
+          }}
         >
           Create account
         </Button>
       </div>
 
-      {formNotice ? (
-        <Alert tone="positive" title="Success">
-          {formNotice}
-        </Alert>
-      ) : null}
-      {formError ? (
-        <Alert tone="negative" title="Couldn't continue">
-          {formError}
-        </Alert>
-      ) : null}
+      {formNotice
+        ? (
+            <Alert tone="positive" title="Success">
+              {formNotice}
+            </Alert>
+          )
+        : null}
+      {formError
+        ? (
+            <Alert tone="negative" title="Couldn't continue">
+              {formError}
+            </Alert>
+          )
+        : null}
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        {isSignUp ? (
-          <div className={styles.fieldGroup}>
-            <FormField
-              label="Business name"
-              htmlFor="biz"
-              required
-              error={fieldErrors.businessName}
-            >
-              <Input
-                id="biz"
-                icon="storefront"
-                placeholder="Hale & Hearty"
-                autoComplete="organization"
-                value={businessName}
-                onChange={(event) => setBusinessName(event.target.value)}
-                disabled={submitting}
-              />
-            </FormField>
-            <FormField
-              label="Restaurant type"
-              htmlFor="rtype"
-              required
-              error={fieldErrors.businessType}
-            >
-              <Select
-                id="rtype"
-                options={RESTAURANT_TYPE_OPTIONS}
-                value={businessType}
-                onChange={(event) => setBusinessType(event.target.value)}
-                disabled={submitting}
-              />
-            </FormField>
-            <FormField
-              label="Owner full name"
-              htmlFor="oname"
-              required
-              error={fieldErrors.ownerName}
-            >
-              <Input
-                id="oname"
-                icon="person"
-                placeholder="Jo Martins"
-                autoComplete="name"
-                value={ownerName}
-                onChange={(event) => setOwnerName(event.target.value)}
-                disabled={submitting}
-              />
-            </FormField>
-          </div>
-        ) : null}
+        {isSignUp
+          ? (
+              <div className={styles.fieldGroup}>
+                <FormField
+                  label="Business name"
+                  htmlFor="biz"
+                  required
+                  error={fieldErrors.businessName}
+                >
+                  <Input
+                    id="biz"
+                    icon="storefront"
+                    placeholder="Hale & Hearty"
+                    autoComplete="organization"
+                    value={businessName}
+                    onChange={( event ) => {
+                      return setBusinessName( event.target.value );
+                    }}
+                    disabled={submitting}
+                  />
+                </FormField>
+                <FormField
+                  label="Restaurant type"
+                  htmlFor="rtype"
+                  required
+                  error={fieldErrors.businessType}
+                >
+                  <Select
+                    id="rtype"
+                    options={RESTAURANT_TYPE_OPTIONS}
+                    value={businessType}
+                    onChange={( event ) => {
+                      return setBusinessType( event.target.value );
+                    }}
+                    disabled={submitting}
+                  />
+                </FormField>
+                <FormField
+                  label="Owner full name"
+                  htmlFor="oname"
+                  required
+                  error={fieldErrors.ownerName}
+                >
+                  <Input
+                    id="oname"
+                    icon="person"
+                    placeholder="Jo Martins"
+                    autoComplete="name"
+                    value={ownerName}
+                    onChange={( event ) => {
+                      return setOwnerName( event.target.value );
+                    }}
+                    disabled={submitting}
+                  />
+                </FormField>
+              </div>
+            )
+          : null}
 
         <div className={styles.fieldGroup}>
           <FormField
@@ -265,7 +338,9 @@ export function LoginForm() {
               placeholder="you@cafe.com.au"
               autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={( event ) => {
+                return setEmail( event.target.value );
+              }}
               disabled={submitting}
             />
           </FormField>
@@ -280,33 +355,47 @@ export function LoginForm() {
               type="password"
               icon="lock"
               placeholder="••••••••"
-              autoComplete={isSignUp ? "new-password" : "current-password"}
+              autoComplete={isSignUp
+                ? 'new-password'
+                : 'current-password'}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={( event ) => {
+                return setPassword( event.target.value );
+              }}
               disabled={submitting}
             />
           </FormField>
-          {!isSignUp ? (
-            <a href="/reset-password" className={styles.forgotLink}>
-              Forgot password?
-            </a>
-          ) : null}
+          {!isSignUp
+            ? (
+                <a href="/reset-password" className={styles.forgotLink}>
+                  Forgot password?
+                </a>
+              )
+            : null}
           <Button type="submit" size="lg" block loading={submitting}>
-            {isSignUp ? "Create account" : "Sign in"}
+            {isSignUp
+              ? 'Create account'
+              : 'Sign in'}
           </Button>
         </div>
       </form>
 
       <p className={styles.footer}>
-        {isSignUp ? "Already have an account? " : "New to BookePaid? "}
+        {isSignUp
+          ? 'Already have an account? '
+          : 'New to BookePaid? '}
         <a
           href="#"
-          onClick={(event) => {
+          onClick={( event ) => {
             event.preventDefault();
-            switchMode(isSignUp ? "signin" : "signup");
+            switchMode( isSignUp
+              ? 'signin'
+              : 'signup' );
           }}
         >
-          {isSignUp ? "Sign in" : "Create an account"}
+          {isSignUp
+            ? 'Sign in'
+            : 'Create an account'}
         </a>
       </p>
     </>

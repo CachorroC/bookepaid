@@ -67,6 +67,17 @@ model Business {
   name String
   type String
 
+  /// New in S9 — `backend/` never persisted these (currency/GST were plain
+  /// inline Streamlit widget defaults typed fresh on every CSV export,
+  /// `app.py:276`, never saved anywhere). Added here so Settings has
+  /// something real to store; defaults match Python's inline defaults
+  /// (AUD, GST-registered, 10%).
+  currency      String  @default("AUD")
+  gstRegistered Boolean @default(true) @map("gst_registered")
+  /// Stored as a fraction (0.1000 = 10%), matching `app.py:276`'s
+  /// `gst_rate = st.number_input(...) / 100` before use in the GST formula.
+  gstRate       Decimal @default(0.1) @map("gst_rate") @db.Decimal(5, 4)
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   users        User[]

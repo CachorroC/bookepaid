@@ -1,0 +1,264 @@
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-24);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.marginOverviewLink {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.marginOverviewLink:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-16) var(--card-padding-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.emptyTitle {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-18);
+  margin: 0;
+}
+
+.emptyDescription {
+  font-size: var(--fs-14);
+  max-width: 40ch;
+  margin: 0;
+}
+
+.uploadLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height-lg);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--surface-card);
+  font-family: var(--font-body);
+  font-weight: var(--button-weight);
+  text-decoration: none;
+}
+
+.statsGrid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.statCard {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.statLabel {
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+
+.statValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+}
+
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-16);
+  margin: 0;
+}
+
+.cardSubtitle {
+  font-size: var(--fs-13);
+  color: var(--text-muted);
+}
+
+.donutRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.donutWrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  flex-shrink: 0;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.donutCenterValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+}
+
+.donutCenterLabel {
+  font-size: var(--fs-11);
+  color: var(--text-muted);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 160px;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Category -> chart-token mapping via `data-category`, not inline `style=`
+   (categories are a filtered subset of the canonical 5, so a fixed
+   :nth-child order can't be relied on — same swatches used for both
+   .legendSwatch and .chipSwatch below). */
+.legendSwatch[data-category="COGS"],
+.chipSwatch[data-category="COGS"] {
+  background: var(--chart-1);
+}
+.legendSwatch[data-category="Packaging"],
+.chipSwatch[data-category="Packaging"] {
+  background: var(--chart-2);
+}
+.legendSwatch[data-category="Labour"],
+.chipSwatch[data-category="Labour"] {
+  background: var(--chart-3);
+}
+.legendSwatch[data-category="Overhead"],
+.chipSwatch[data-category="Overhead"] {
+  background: var(--chart-4);
+}
+.legendSwatch[data-category="Other"],
+.chipSwatch[data-category="Other"] {
+  background: var(--chart-5);
+}
+
+.legendLabel {
+  font-size: var(--fs-13);
+  color: var(--text-body);
+  flex: 1;
+}
+
+.legendValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  color: var(--text-strong);
+}
+
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 28px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.chipSwatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.chipSelected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--text-strong);
+}
+
+.chartEmpty {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  text-align: center;
+  padding: var(--space-6) 0;
+  margin: 0;
+}

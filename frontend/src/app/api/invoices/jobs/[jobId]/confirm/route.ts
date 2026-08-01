@@ -1,40 +1,13 @@
 import { z } from 'zod';
 
 import { requireSession } from '#@/lib/auth-guards';
+import { CATEGORY_TO_PRISMA, LINE_ITEM_CATEGORIES } from '#@/lib/line-item-category';
 import { calculatePlateCost, getLatestPrices } from '#@/lib/plate-cost';
 import { prisma } from '#@/lib/prisma';
-import { LineItemCategory as PrismaLineItemCategory } from '#@/generated/prisma/enums';
 
 // NOTE: `runtime` route segment config is unsupported when
 // `cacheComponents: true` (set in next.config.ts) — see
 // `src/app/api/auth/[...nextauth]/route.ts` for the full explanation.
-
-const CATEGORIES = [
-  'COGS',
-  'Packaging',
-  'Labour',
-  'Overhead',
-  'Other'
-] as const;
-
-/**
- * The app-level category strings (matching the exact-case values Gemini's
- * extraction prompt uses, and the DB's `@map`-ed values) differ from the
- * Prisma-generated TS enum's SCREAMING_CASE member names — `schema.prisma`'s
- * `LineItemCategory` enum maps e.g. `PACKAGING -> "Packaging"` for the DB
- * column, but the *TS-side* enum value is the SCREAMING_CASE key. This maps
- * one to the other for writes.
- */
-const CATEGORY_TO_PRISMA: Record<
-  ( typeof CATEGORIES )[number],
-  PrismaLineItemCategory
-> = {
-  COGS     : PrismaLineItemCategory.COGS,
-  Packaging: PrismaLineItemCategory.PACKAGING,
-  Labour   : PrismaLineItemCategory.LABOUR,
-  Overhead : PrismaLineItemCategory.OVERHEAD,
-  Other    : PrismaLineItemCategory.OTHER,
-};
 
 const lineItemInputSchema = z.object( {
   description: z.string()
@@ -49,7 +22,7 @@ const lineItemInputSchema = z.object( {
   date     : z.string()
     .trim()
     .min( 1 ),
-  category: z.enum( CATEGORIES ),
+  category: z.enum( LINE_ITEM_CATEGORIES ),
 } );
 
 const confirmSchema = z.object( {

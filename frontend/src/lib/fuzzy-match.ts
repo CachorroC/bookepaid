@@ -12,45 +12,51 @@ import 'server-only';
  * 2. Split into whitespace-separated tokens, sort them alphabetically, and
  *    rejoin — this is the "token sort" part: it makes word order
  *    irrelevant ("Chicken Breast" vs "Breast, Chicken" score identically).
- * 3. Compute a normalized Levenshtein ratio over the two sorted strings,
- *    using the same formula rapidfuzz's `ratio()` uses:
- *    `ratio = (1 - distance / (len(a) + len(b))) * 2 * 100`, clamped at 0.
+ * 3. Compute rapidfuzz's `fuzz.ratio` over the two sorted strings. This is
+ *    an **Indel-distance** ratio (insertions/deletions only — a
+ *    substitution costs 2, not 1), NOT a standard-Levenshtein-based ratio.
+ *    Indel distance relates directly to the longest common subsequence:
+ *    `indel_distance = lenA + lenB - 2*LCS_length`, so the ratio simplifies
+ *    to `ratio = (2 * LCS_length) / (lenA + lenB) * 100`.
+ *
+ *    IMPORTANT (bug fixed here, found live during verification): an
+ *    earlier version of this function used standard Levenshtein distance
+ *    (substitution cost 1) plugged into a formula shaped for Indel
+ *    distance — `(1 - distance/total) * 2 * 100` — which is only
+ *    equivalent to the real rapidfuzz ratio when there are zero
+ *    substitutions. Once transpositions/substitutions are involved, that
+ *    formula badly over-scores unrelated strings (confirmed live: it
+ *    scored "chicken breast" vs "dragonfruit essence" — via `Math.min`
+ *    clamping a raw value over 100 — as a **100% match**, corrupting
+ *    plate-cost matching for any business with ingredients longer/more
+ *    dissimilar than this). LCS-based Indel distance is the correct
+ *    algorithm and does not have this failure mode.
  */
 
-/** Standard DP Levenshtein edit distance between two strings. */
-function levenshteinDistance(
-  a: string, b: string
+/** Longest common subsequence length between two strings (standard DP). */
+function longestCommonSubsequenceLength(
+  a: string, b: string 
 ): number {
   const lenA = a.length;
   const lenB = b.length;
 
-  if ( lenA === 0 ) {
-    return lenB;
+  if ( lenA === 0 || lenB === 0 ) {
+    return 0;
   }
 
-  if ( lenB === 0 ) {
-    return lenA;
-  }
-
-  let previousRow = new Array<number>( lenB + 1 );
-  let currentRow = new Array<number>( lenB + 1 );
-
-  for ( let j = 0; j <= lenB; j++ ) {
-    previousRow[ j ] = j;
-  }
+  let previousRow = new Array<number>( lenB + 1 )
+    .fill( 0 );
+  let currentRow = new Array<number>( lenB + 1 )
+    .fill( 0 );
 
   for ( let i = 1; i <= lenA; i++ ) {
-    currentRow[ 0 ] = i;
-
     for ( let j = 1; j <= lenB; j++ ) {
-      const cost = a[ i - 1 ] === b[ j - 1 ]
-        ? 0
-        : 1;
-      currentRow[ j ] = Math.min(
-        previousRow[ j ] + 1, // deletion
-        currentRow[ j - 1 ] + 1, // insertion
-        previousRow[ j - 1 ] + cost, // substitution
-      );
+      currentRow[ j ]
+        = a[ i - 1 ] === b[ j - 1 ]
+          ? previousRow[ j - 1 ] + 1
+          : Math.max(
+              previousRow[ j ], currentRow[ j - 1 ] 
+            );
     }
 
     [
@@ -81,7 +87,7 @@ function tokenSortNormalize( value: string ): string {
  * `rapidfuzz.fuzz.token_sort_ratio`.
  */
 export function tokenSortRatio(
-  a: string, b: string
+  a: string, b: string 
 ): number {
   const sortedA = tokenSortNormalize( a );
   const sortedB = tokenSortNormalize( b );
@@ -92,14 +98,12 @@ export function tokenSortRatio(
     return 100;
   }
 
-  const distance = levenshteinDistance(
-    sortedA, sortedB
+  const lcsLength = longestCommonSubsequenceLength(
+    sortedA, sortedB 
   );
-  const ratio = Math.max(
-    0, 1 - distance / totalLength
-  ) * 2 * 100;
+  const ratio = ( ( 2 * lcsLength ) / totalLength ) * 100;
 
   return Math.min(
-    100, ratio
+    100, ratio 
   );
 }
