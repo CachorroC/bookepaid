@@ -1,49 +1,627 @@
+/* ============================================================================
+   BookePaid Design System — Next.js port.
+   Source: Claude Design project df8e52a5-0dbd-4eec-86b5-f8978eca6aea,
+   `_ds/bookepaid-design-system-.../`. Only the Ledger direction (light + dark)
+   ships — Counter is a dormant/unused direction per the design system's own
+   readme and is intentionally skipped here.
+
+   Cascade order mirrors the source `styles.css` import order:
+     raw tokens -> theme role tokens (Ledger) -> dark-mode override -> base
+     reset/type roles -> layout utilities.
+
+   Font loading: Plus Jakarta Sans and IBM Plex Mono are loaded via
+   `next/font/google` in `app/layout.tsx` (self-hosted, no layout shift, no
+   render-blocking @import) rather than the source's raw `@import` — the
+   resulting font CSS variables are exposed on <html> under the SAME custom
+   property names the theme below expects (`--font-stack-jakarta`,
+   `--font-stack-plexmono`), so this file and every component module never
+   need to know which loading mechanism produced them. Material Symbols
+   Rounded (the icon font) is not in next/font/google's catalog, so it is
+   loaded via a <link> tag in layout.tsx's <head>, matching the source's own
+   CDN-based approach for that one face. */
+
+/* ---------------------------------------------------------------------------
+   tokens/fonts.css (icon font name only — see note above re: Jakarta/PlexMono)
+--------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-icons: 'Material Symbols Rounded';
 }
 
-@media (prefers-color-scheme: dark) {
+/* ---------------------------------------------------------------------------
+   tokens/palette.css — raw colour ramps. Components must NEVER reference
+   these directly; only the role tokens declared in the Ledger theme block
+   below. Counter's --ct-* ramp is kept for 1:1 fidelity with the source in
+   case Counter is enabled later, even though nothing here references it yet.
+--------------------------------------------------------------------------- */
+:root {
+  /* ===== LEDGER ===== */
+  --lg-white: #FFFFFF;
+  --lg-violet-50: #F7F5FE;
+  --lg-violet-100: #EFEBFE;
+  --lg-violet-200: #DCD4FC;
+  --lg-violet-300: #BCADF8;
+  --lg-violet-400: #8B72F0;
+  --lg-violet-500: #6247E8;
+  --lg-violet-600: #4B32E0;
+  --lg-violet-700: #3A24BF;
+  --lg-violet-800: #2C1B93;
+  --lg-violet-900: #1F1368;
+  --lg-blue-50: #F2F7FF;
+  --lg-blue-100: #E8F1FF;
+  --lg-blue-200: #CFE1FF;
+  --lg-blue-300: #9DC1FF;
+  --lg-blue-400: #7BA7FF;
+  --lg-blue-500: #1668FF;
+  --lg-blue-600: #0B54DB;
+  --lg-blue-700: #0842AB;
+  --lg-blue-800: #06327F;
+  --lg-ink-25: #FAFBFD;
+  --lg-ink-50: #F6F7FA;
+  --lg-ink-75: #F1F2F7;
+  --lg-ink-100: #E3E5ED;
+  --lg-ink-200: #C9CDDB;
+  --lg-ink-300: #A6ABBB;
+  --lg-ink-400: #818799;
+  --lg-ink-500: #676D85;
+  --lg-ink-600: #4A4F6B;
+  --lg-ink-700: #343850;
+  --lg-ink-800: #23263F;
+  --lg-ink-900: #12142B;
+  --lg-green-100: #D7F2E7;
+  --lg-green-600: #0E9F6E;
+  --lg-amber-100: #FBEBD1;
+  --lg-amber-600: #C77700;
+  --lg-red-100: #FBDCE1;
+  --lg-red-600: #D6304B;
+
+  /* ===== COUNTER (dormant — kept for fidelity, unreferenced) ===== */
+  --ct-white: #FFFFFF;
+  --ct-violet-50: #F7F3FF;
+  --ct-violet-100: #F0EAFF;
+  --ct-violet-200: #DDCEFF;
+  --ct-violet-300: #BFA5FB;
+  --ct-violet-500: #6A45F5;
+  --ct-violet-600: #5433D6;
+  --ct-violet-700: #422AA8;
+  --ct-azure-100: #E2EDFF;
+  --ct-azure-500: #2C7BFF;
+  --ct-paper: #FBF7F1;
+  --ct-paper-2: #F5F0E7;
+  --ct-ink-50: #F1EAE0;
+  --ct-ink-75: #E7E0D6;
+  --ct-ink-200: #DDD4C7;
+  --ct-ink-300: #B4ADBF;
+  --ct-ink-400: #8B839F;
+  --ct-ink-600: #5B5375;
+  --ct-ink-800: #332748;
+  --ct-ink-900: #231A3C;
+  --ct-green-100: #DCF2E9;
+  --ct-green-600: #137F5B;
+  --ct-amber-100: #FBEBD2;
+  --ct-amber-500: #F0A93C;
+  --ct-amber-600: #B26A00;
+  --ct-red-100: #F9DFE3;
+  --ct-red-600: #C62F45;
+}
+
+/* ---------------------------------------------------------------------------
+   tokens/spacing.css — 4px base scale + layout constants. Mobile-first.
+--------------------------------------------------------------------------- */
+:root {
+  --space-0: 0;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* responsive rhythm */
+  --gutter: 16px;
+  --stack-gap: 12px;
+  --card-padding: 16px;
+  --card-padding-lg: 20px;
+  --section-gap: 48px;
+
+  /* layout constants */
+  --content-max: 1240px;
+  --prose-max: 68ch;
+  --sidenav-width: 240px;
+  --topbar-height: 56px;
+  --bottomnav-height: 60px;
+  --tap-target-min: 44px;
+
+  /* z-index */
+  --z-base: 0;
+  --z-nav: 40;
+  --z-dropdown: 50;
+  --z-modal: 100;
+  --z-toast: 200;
+
+  /* breakpoints (documented for JS parity) */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+}
+@media (min-width: 768px) {
+  :root { --gutter: 24px; --stack-gap: 16px; --card-padding: 20px; --card-padding-lg: 28px; --topbar-height: 64px; --section-gap: 64px; }
+}
+@media (min-width: 1024px) {
+  :root { --gutter: 32px; --stack-gap: 20px; --card-padding: 24px; --card-padding-lg: 32px; --section-gap: 88px; }
+}
+
+/* ---------------------------------------------------------------------------
+   tokens/typography.css — type scale shared by both directions. Mobile-first:
+   display/heading steps grow at md/lg breakpoints instead of clamp().
+--------------------------------------------------------------------------- */
+:root {
+  /* raw sizes */
+  --fs-10: 10px;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-28: 28px;
+  --fs-32: 32px;
+  --fs-40: 40px;
+  --fs-48: 48px;
+
+  /* role sizes — mobile */
+  --type-display-size: 32px;
+  --type-h1-size: 26px;
+  --type-h2-size: 20px;
+  --type-h3-size: 17px;
+  --type-h4-size: 15px;
+  --type-body-lg-size: 15px;
+  --type-body-size: 14px;
+  --type-body-sm-size: 13px;
+  --type-caption-size: 12px;
+  --type-overline-size: 11px;
+  --type-metric-size: 28px;
+  --type-metric-sm-size: 18px;
+
+  /* weights */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* line heights */
+  --lh-tight: 1.1;
+  --lh-snug: 1.28;
+  --lh-normal: 1.45;
+  --lh-relaxed: 1.6;
+
+  /* tracking */
+  --tracking-tight: -0.025em;
+  --tracking-caps: 0.1em;
+
+  /* icon sizes — Material Symbols optical steps */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+}
+@media (min-width: 768px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --type-display-size: 42px;
+    --type-h1-size: 32px;
+    --type-h2-size: 23px;
+    --type-h3-size: 18px;
+    --type-metric-size: 32px;
+    --type-metric-sm-size: 20px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --type-display-size: 52px;
+    --type-h1-size: 38px;
+    --type-h2-size: 26px;
+    --type-metric-size: 36px;
   }
 }
 
-html {
-  height: 100%;
+/* ---------------------------------------------------------------------------
+   tokens/radius.css — raw radius steps. Role aliases live in the theme block.
+--------------------------------------------------------------------------- */
+:root {
+  --radius-0: 0;
+  --radius-2: 2px;
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-10: 10px;
+  --radius-12: 12px;
+  --radius-14: 14px;
+  --radius-18: 18px;
+  --radius-24: 24px;
+  --radius-pill: 999px;
 }
 
-html,
+/* ---------------------------------------------------------------------------
+   tokens/elevation.css — raw shadow ramps. Components only ever use the
+   theme-owned roles --shadow-1 … --shadow-5.
+--------------------------------------------------------------------------- */
+:root {
+  --shadow-cool-1: 0 1px 2px rgba(18, 20, 43, .05);
+  --shadow-cool-2: 0 1px 2px rgba(18, 20, 43, .06), 0 2px 6px -2px rgba(18, 20, 43, .08);
+  --shadow-cool-3: 0 4px 10px -3px rgba(18, 20, 43, .10), 0 12px 24px -12px rgba(18, 20, 43, .14);
+  --shadow-cool-4: 0 10px 24px -8px rgba(18, 20, 43, .16), 0 24px 48px -24px rgba(18, 20, 43, .22);
+  --shadow-cool-5: 0 16px 34px -10px rgba(18, 20, 43, .20), 0 40px 72px -34px rgba(18, 20, 43, .30);
+  --shadow-warm-1: 0 1px 2px rgba(58, 42, 20, .06);
+  --shadow-warm-2: 0 3px 10px -6px rgba(58, 42, 20, .22);
+  --shadow-warm-3: 0 6px 18px -12px rgba(58, 42, 20, .28);
+  --shadow-warm-4: 0 12px 30px -16px rgba(58, 42, 20, .34);
+  --shadow-warm-5: 0 22px 48px -20px rgba(58, 42, 20, .38);
+  --shadow-hairline: inset 0 0 0 1px rgba(18, 20, 43, .06);
+}
+
+/* ---------------------------------------------------------------------------
+   tokens/motion.css
+--------------------------------------------------------------------------- */
+:root {
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+  --ease-in-out: cubic-bezier(.5, 0, .3, 1);
+  --ease-soft: cubic-bezier(.2, .8, .2, 1);
+  --dur-instant: 90ms;
+  --dur-fast: 130ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+  --dur-slower: 380ms;
+  --transition-control: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  --transition-surface: box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 1ms; --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-slower: 1ms; }
+}
+
+/* ---------------------------------------------------------------------------
+   themes/ledger.css — Ledger role tokens. Ledger is the only shipped
+   direction, so its role tokens live directly on :root (no `data-theme`
+   attribute required to activate it) rather than the source's
+   `:root, [data-theme="ledger"]` selector, which only exists upstream to let
+   Counter override it. Component CSS Modules must reference only these role
+   tokens — never the raw --lg-* / --ct-* ramps above.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* ---------- brand ---------- */
+  --color-primary: var(--lg-violet-600);
+  --color-primary-hover: var(--lg-violet-700);
+  --color-primary-active: var(--lg-violet-800);
+  --color-primary-soft: var(--lg-violet-100);
+  --color-primary-soft-hover: var(--lg-violet-200);
+  --color-primary-on: var(--lg-white);
+  --color-primary-text: var(--lg-violet-700);
+  --color-accent: var(--lg-blue-500);
+  --color-accent-soft: var(--lg-blue-100);
+  --color-accent-text: var(--lg-blue-700);
+  --palette-violet-300: var(--lg-violet-300);
+
+  /* ---------- text ---------- */
+  --text-strong: var(--lg-ink-900);
+  --text-body: var(--lg-ink-600);
+  --text-muted: var(--lg-ink-400);
+  --text-subtle: var(--lg-ink-300);
+  --text-on-inverse: var(--lg-white);
+  --text-on-inverse-muted: #A9AEC6;
+  --text-link: var(--lg-violet-600);
+  --text-link-hover: var(--lg-violet-800);
+
+  /* ---------- surfaces ---------- */
+  --surface-page: var(--lg-ink-25);
+  --surface-card: var(--lg-white);
+  --surface-sunken: var(--lg-ink-50);
+  --surface-inset: var(--lg-ink-75);
+  --surface-hover: var(--lg-ink-25);
+  --surface-selected: var(--lg-violet-50);
+  --surface-disabled: var(--lg-ink-50);
+  --surface-inverse: var(--lg-ink-900);
+  --surface-inverse-2: var(--lg-ink-800);
+  --surface-overlay: rgba(18, 20, 43, .48);
+
+  /* ---------- lines ---------- */
+  --border-subtle: var(--lg-ink-100);
+  --border-default: var(--lg-ink-200);
+  --border-strong: var(--lg-ink-200);
+  --border-inverse: rgba(255, 255, 255, .14);
+  --control-border: 1px;
+
+  /* ---------- status ---------- */
+  --color-positive: var(--lg-green-600);
+  --color-positive-strong: #0B7E58;
+  --color-positive-soft: var(--lg-green-100);
+  --color-warning: var(--lg-amber-600);
+  --color-warning-strong: #9C5D00;
+  --color-warning-soft: var(--lg-amber-100);
+  --color-negative: var(--lg-red-600);
+  --color-negative-strong: #AE223A;
+  --color-negative-soft: var(--lg-red-100);
+  --color-info: var(--lg-blue-500);
+  --color-info-soft: var(--lg-blue-100);
+
+  /* ---------- charts / cost-center taxonomy (COGS, Packaging, Labour, Overhead, Other) ---------- */
+  --chart-1: var(--lg-violet-600);
+  --chart-2: var(--lg-blue-500);
+  --chart-3: var(--lg-blue-400);
+  --chart-4: var(--lg-violet-300);
+  --chart-5: var(--lg-ink-300);
+  --chart-6: var(--lg-violet-800);
+  --chart-grid: var(--lg-ink-75);
+  --chart-track: var(--lg-ink-75);
+
+  /* ---------- type roles ----------
+     --font-stack-jakarta / --font-stack-plexmono are defined by next/font
+     (see layout.tsx), not here — same variable names, different loader. */
+  --font-display: var(--font-stack-jakarta);
+  --font-body: var(--font-stack-jakarta);
+  --font-mono: var(--font-stack-plexmono);
+  --font-weight-display: var(--fw-extrabold);
+  --font-weight-heading: var(--fw-bold);
+  --button-weight: var(--fw-semibold);
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.015em;
+  --type-display-lh: 1.08;
+
+  /* ---------- radius roles ---------- */
+  --radius-xs: var(--radius-4);
+  --radius-sm: var(--radius-6);
+  --radius-md: var(--radius-8);
+  --radius-lg: var(--radius-12);
+  --radius-xl: var(--radius-14);
+  --radius-control: var(--radius-8);
+  --radius-input: var(--radius-8);
+  --radius-card: var(--radius-12);
+  --radius-avatar: var(--radius-8);
+  --tab-style-radius: var(--radius-6);
+
+  /* ---------- elevation roles ---------- */
+  --shadow-1: var(--shadow-cool-1);
+  --shadow-2: var(--shadow-cool-2);
+  --shadow-3: var(--shadow-cool-3);
+  --shadow-4: var(--shadow-cool-4);
+  --shadow-5: var(--shadow-cool-5);
+  --shadow-press: none;
+  --shadow-focus: 0 0 0 3px var(--lg-violet-100);
+  --shadow-focus-negative: 0 0 0 3px var(--lg-red-100);
+
+  /* ---------- control geometry & feedback ---------- */
+  --control-height-sm: 32px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+  --control-padding-x: 16px;
+  --press-scale: 0.985;
+  --lift-hover: translateY(-1px);
+
+  /* ---------- brand ink (mode-stable) ----------
+     Stays dark in all forms — auth aside, marketing footer, testimonial band.
+     Unlike --surface-inverse it does NOT flip in dark mode. */
+  --surface-brand-ink: var(--lg-ink-900);
+  --surface-brand-ink-2: var(--lg-ink-800);
+  --text-on-brand-ink: var(--lg-white);
+  --text-on-brand-ink-muted: #A9AEC6;
+  --border-on-brand-ink: rgba(255, 255, 255, .14);
+}
+
+/* ---------------------------------------------------------------------------
+   themes/ledger-dark.css — dark mode override. This is a colour-mode
+   modifier, independent of direction: only colour and elevation are
+   redeclared here. Type, radii, spacing and control geometry stay with the
+   direction above (mode-independent) and are intentionally NOT repeated.
+   Real selector confirmed from the source file: [data-mode="dark"] — NOT
+   [data-theme="dark"]. Set by the inline flash-prevention script in
+   layout.tsx before first paint.
+--------------------------------------------------------------------------- */
+[data-mode="dark"] {
+  color-scheme: dark;
+
+  /* ---------- brand ---------- */
+  --color-primary: #7A63F0;
+  --color-primary-hover: #8F7BF5;
+  --color-primary-active: #6247E8;
+  --color-primary-soft: #232047;
+  --color-primary-soft-hover: #2E2A5C;
+  --color-primary-on: #0C0E1A;
+  --color-primary-text: #BCADF8;
+  --color-accent: #5B96FF;
+  --color-accent-soft: #16203D;
+  --color-accent-text: #9DC1FF;
+  --palette-violet-300: #BCADF8;
+
+  /* ---------- text ---------- */
+  --text-strong: #EEF0F8;
+  --text-body: #B2B8CE;
+  --text-muted: #838AA6;
+  --text-subtle: #626983;
+  --text-on-inverse: #12142B;
+  --text-on-inverse-muted: #4A4F6B;
+  --text-link: #A997F5;
+  --text-link-hover: #C4B8FA;
+
+  /* ---------- surfaces ---------- */
+  --surface-page: #0C0E1A;
+  --surface-card: #14172A;
+  --surface-sunken: #1A1E33;
+  --surface-inset: #21263E;
+  --surface-hover: #1C2136;
+  --surface-selected: #232047;
+  --surface-disabled: #1A1E33;
+  --surface-inverse: #EEF0F8;
+  --surface-inverse-2: #D8DCEA;
+  --surface-overlay: rgba(4, 5, 12, .68);
+
+  /* ---------- lines ---------- */
+  --border-subtle: #252A42;
+  --border-default: #333955;
+  --border-strong: #434A6B;
+  --border-inverse: rgba(18, 20, 43, .14);
+
+  /* ---------- status ---------- */
+  --color-positive: #34C88E;
+  --color-positive-strong: #6BDCB0;
+  --color-positive-soft: #10281F;
+  --color-warning: #E5A33A;
+  --color-warning-strong: #F2BE6B;
+  --color-warning-soft: #2A1F0D;
+  --color-negative: #F2596F;
+  --color-negative-strong: #F98A99;
+  --color-negative-soft: #2C1219;
+  --color-info: #5B96FF;
+  --color-info-soft: #16203D;
+
+  /* ---------- charts ---------- */
+  --chart-1: #8B72F0;
+  --chart-2: #5B96FF;
+  --chart-3: #4ECBC4;
+  --chart-4: #C3B4FF;
+  --chart-5: #626983;
+  --chart-6: #E5A33A;
+  --chart-grid: #21263E;
+  --chart-track: #21263E;
+
+  /* ---------- elevation ---------- */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .40);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, .44), 0 2px 6px -2px rgba(0, 0, 0, .50);
+  --shadow-3: 0 4px 10px -3px rgba(0, 0, 0, .52), 0 12px 24px -12px rgba(0, 0, 0, .60);
+  --shadow-4: 0 10px 24px -8px rgba(0, 0, 0, .60), 0 24px 48px -24px rgba(0, 0, 0, .70);
+  --shadow-5: 0 16px 34px -10px rgba(0, 0, 0, .66), 0 40px 72px -34px rgba(0, 0, 0, .76);
+  --shadow-press: none;
+  --shadow-focus: 0 0 0 3px rgba(122, 99, 240, .32);
+  --shadow-focus-negative: 0 0 0 3px rgba(242, 89, 111, .30);
+
+  /* ---------- brand ink (mode-stable) ---------- */
+  --surface-brand-ink: #090B15;
+  --surface-brand-ink-2: #101322;
+  --text-on-brand-ink: #EEF0F8;
+  --text-on-brand-ink-muted: #8D94AF;
+  --border-on-brand-ink: rgba(255, 255, 255, .10);
+}
+
+/* ---------------------------------------------------------------------------
+   css/base.css — reset, document defaults, type-role utility classes, icon
+   font class. These are genuine global utility classes in the source design
+   system (used freely across every screen's markup, not component-scoped),
+   so they belong here rather than in a per-component CSS Module.
+--------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  background: var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  line-height: var(--lh-relaxed);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+h1, h2, h3, h4, h5, h6, p, figure, blockquote { margin: 0; }
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--text-link); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+a:hover { color: var(--text-link-hover); text-decoration: underline; text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+::selection { background: var(--color-primary-soft); color: var(--color-primary-text); }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* Icon font — Material Symbols Rounded (loaded via <link> in layout.tsx) */
+.bp-icon {
+  font-family: var(--font-icons);
+  font-weight: 400;
+  font-style: normal;
+  font-size: var(--icon-md);
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  flex: none;
+  user-select: none;
 }
+.bp-icon--filled { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.bp-icon--sm { font-size: var(--icon-sm); }
+.bp-icon--lg { font-size: var(--icon-lg); }
+.bp-icon--xl { font-size: var(--icon-xl); }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* Type roles */
+.bp-display { font-family: var(--font-display); font-size: var(--type-display-size); font-weight: var(--font-weight-display); letter-spacing: var(--tracking-display); line-height: var(--type-display-lh); color: var(--text-strong); }
+.bp-h1 { font-family: var(--font-display); font-size: var(--type-h1-size); font-weight: var(--font-weight-display); letter-spacing: var(--tracking-display); line-height: var(--lh-tight); color: var(--text-strong); }
+.bp-h2 { font-family: var(--font-display); font-size: var(--type-h2-size); font-weight: var(--font-weight-heading); letter-spacing: var(--tracking-heading); line-height: var(--lh-snug); color: var(--text-strong); }
+.bp-h3 { font-family: var(--font-display); font-size: var(--type-h3-size); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-heading); line-height: var(--lh-snug); color: var(--text-strong); }
+.bp-h4 { font-family: var(--font-display); font-size: var(--type-h4-size); font-weight: var(--fw-semibold); line-height: var(--lh-snug); color: var(--text-strong); }
+.bp-body-lg { font-size: var(--type-body-lg-size); line-height: var(--lh-relaxed); color: var(--text-body); }
+.bp-body { font-size: var(--type-body-size); line-height: var(--lh-relaxed); color: var(--text-body); }
+.bp-body-sm { font-size: var(--type-body-sm-size); line-height: var(--lh-normal); color: var(--text-body); }
+.bp-caption { font-size: var(--type-caption-size); line-height: var(--lh-normal); color: var(--text-muted); }
+.bp-overline { font-size: var(--type-overline-size); font-weight: var(--fw-bold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); line-height: 1.3; }
+.bp-metric { font-family: var(--font-mono); font-size: var(--type-metric-size); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); line-height: 1.05; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.bp-metric-sm { font-family: var(--font-mono); font-size: var(--type-metric-sm-size); font-weight: var(--fw-semibold); line-height: 1.15; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.bp-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* ---------------------------------------------------------------------------
+   css/utilities.css — small, intentional set of global layout primitives
+   (not a utility framework). Kept global for the same reason as base.css's
+   type roles: the source design system and its screens use these as
+   app-wide utility classes, not component-scoped styles.
+--------------------------------------------------------------------------- */
+.bp-app { display: flex; flex-direction: column; min-height: 100vh; background: var(--surface-page); }
+.bp-app__body { display: flex; flex: 1; min-height: 0; }
+.bp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bp-page { padding: var(--space-4) var(--gutter) var(--space-8); display: flex; flex-direction: column; gap: var(--stack-gap); max-width: var(--content-max); width: 100%; margin: 0 auto; }
+.bp-page__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-1); }
+.bp-section { display: flex; flex-direction: column; gap: var(--stack-gap); }
+.bp-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.bp-stack--sm { gap: var(--space-2); }
+.bp-stack--lg { gap: var(--space-5); }
+.bp-row { display: flex; align-items: center; gap: var(--space-3); }
+.bp-row--wrap { flex-wrap: wrap; }
+.bp-row--between { justify-content: space-between; }
+.bp-row--end { justify-content: flex-end; }
+.bp-grid { display: grid; gap: var(--stack-gap); }
+.bp-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bp-grid--auto { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+@media (min-width: 768px) {
+  .bp-grid--md-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bp-grid--md-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bp-grid--md-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (min-width: 1024px) {
+  .bp-grid--lg-sidebar { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+.bp-scroll-x { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin: 0 calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+.bp-scroll-x::-webkit-scrollbar { display: none; }
+.bp-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.bp-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

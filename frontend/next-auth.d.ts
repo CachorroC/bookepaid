@@ -28,6 +28,15 @@ declare module "next-auth" {
   }
 }
 
+// NextAuth's own `session`/`jwt` callback signatures type the `token`
+// parameter against `JWT` imported from `@auth/core/jwt` (not `next-auth`
+// itself, and not the `next-auth/jwt` re-export barrel — augmenting that
+// barrel does NOT merge with the underlying interface). `@auth/core` is
+// only a transitive dependency (of `next-auth`), so under pnpm's strict
+// node_modules layout TypeScript can't resolve `@auth/core/jwt` as a real
+// module from this project and silently creates a disconnected ambient
+// module instead — hence `@auth/core` is pinned as an explicit (dev)
+// dependency in package.json purely so this augmentation actually merges.
 declare module "@auth/core/jwt" {
   interface JWT {
     userId: string;

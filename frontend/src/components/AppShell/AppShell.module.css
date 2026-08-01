@@ -1,0 +1,197 @@
+/* Base app chrome. Consumes only design-system role tokens from
+   `app/globals.css` — no hardcoded colors, spacing, radii or shadows. */
+
+.shell {
+  /* .bp-app (globals.css) already provides flex column + min-height: 100vh
+     + surface-page background; this class only adds shell-specific rules. */
+}
+
+/* ---------- TopBar: sticky at every breakpoint ---------- */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  height: var(--topbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.topBarInner {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: var(--type-h3-size);
+  letter-spacing: var(--tracking-heading);
+}
+.logo:hover {
+  text-decoration: none;
+}
+.logoBooke {
+  color: var(--text-strong);
+}
+.logoPaid {
+  color: var(--color-primary);
+}
+
+.topBarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- Body: SideNav (>=1024px) + main content ---------- */
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.sideNav {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .sideNav {
+    display: block;
+    flex-shrink: 0;
+    width: var(--sidenav-width);
+    padding: var(--space-4);
+    background: var(--surface-card);
+    border-right: 1px solid var(--border-subtle);
+  }
+}
+
+.sideNavList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sideNavItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text-body);
+  font-weight: var(--fw-medium);
+  transition: var(--transition-control);
+}
+.sideNavItem:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.sideNavItemActive {
+  background: var(--surface-selected);
+  color: var(--color-primary-text);
+}
+
+.navIcon {
+  color: inherit;
+}
+
+.main {
+  /* Mobile: reserve space for the fixed BottomNav (readme: "the main region
+     reserves --bottomnav-height of padding"). Desktop: SideNav takes over,
+     no fixed bottom bar to clear. */
+  padding-bottom: var(--bottomnav-height);
+}
+@media (min-width: 1024px) {
+  .main {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- BottomNav (<1024px), raised center upload FAB ---------- */
+.bottomNav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-nav);
+  height: var(--bottomnav-height);
+  background: var(--surface-card);
+  border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 1024px) {
+  .bottomNav {
+    display: none;
+  }
+}
+
+.bottomNavList {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.bottomNavItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-0-5);
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  color: var(--text-muted);
+  transition: var(--transition-control);
+}
+.bottomNavItem:hover {
+  color: var(--text-body);
+  text-decoration: none;
+}
+.bottomNavItemActive {
+  color: var(--color-primary);
+}
+
+.bottomNavLabel {
+  font-size: var(--type-caption-size);
+  line-height: var(--lh-normal);
+}
+
+.uploadSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target-min);
+}
+
+.uploadFab {
+  position: absolute;
+  top: calc(var(--space-5) * -1);
+  width: calc(var(--control-height-lg) + var(--space-2));
+  height: calc(var(--control-height-lg) + var(--space-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-primary-on);
+  box-shadow: var(--shadow-3);
+  transition: var(--transition-surface), background-color var(--dur-fast) var(--ease-out);
+}
+.uploadFab:hover {
+  background: var(--color-primary-hover);
+  transform: var(--lift-hover);
+  text-decoration: none;
+}
+.uploadFab:active {
+  transform: scale(var(--press-scale));
+}

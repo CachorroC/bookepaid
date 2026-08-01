@@ -4,7 +4,10 @@ import { z } from "zod";
 
 import { prisma } from "#@/lib/prisma";
 
-export const runtime = "nodejs";
+// NOTE: `runtime` route segment config is unsupported when
+// `cacheComponents: true` (set in next.config.ts) — Node.js is the only
+// runtime available under Cache Components, so no export is needed here
+// (see `src/app/api/auth/[...nextauth]/route.ts` for the full explanation).
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
