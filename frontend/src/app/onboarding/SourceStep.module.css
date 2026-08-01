@@ -1,0 +1,121 @@
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-22);
+}
+
+.subtitle {
+  color: var(--text-body);
+  font-size: var(--fs-14);
+}
+
+.tabs {
+  display: inline-flex;
+  gap: var(--space-1);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1);
+  align-self: flex-start;
+}
+
+.radioGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.radioCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-card);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--text-body);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.radioCard:hover {
+  border-color: var(--color-primary);
+}
+
+.radioCardActive {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--text-strong);
+}
+
+.radioLabel {
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+}
+
+.dropzone {
+  border: 1.5px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-8) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.dropzone:hover {
+  border-color: var(--color-primary);
+}
+
+.dropzoneHasFile {
+  border-style: solid;
+  border-color: var(--color-primary);
+  color: var(--text-strong);
+}
+
+.dropzoneIcon {
+  color: var(--text-muted);
+}
+
+.fileName {
+  font-weight: var(--fw-medium);
+  color: var(--text-strong);
+  word-break: break-all;
+}
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,124 @@
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-20);
+}
+
+.subtitle {
+  color: var(--text-body);
+  font-size: var(--fs-14);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.rowInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.rowName {
+  font-weight: var(--fw-semibold);
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowSubtitle {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.priceWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.priceSymbol {
+  color: var(--text-muted);
+  font-size: var(--fs-14);
+}
+
+.priceInput {
+  width: 84px;
+  height: var(--control-height-sm);
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-default);
+  background: var(--surface-page);
+  color: var(--text-strong);
+  padding: 0 var(--space-2);
+  font: inherit;
+  text-align: right;
+}
+
+.priceInput:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.deleteButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  background: var(--color-negative-soft);
+  color: var(--color-negative);
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: var(--fs-14);
+  text-align: center;
+  padding: var(--space-6) 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

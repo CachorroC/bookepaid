@@ -1,0 +1,46 @@
+.shell {
+  min-height: 100vh;
+  background: var(--surface-page);
+  display: flex;
+  flex-direction: column;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--gutter);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: var(--fw-extrabold);
+  font-size: var(--fs-18);
+  letter-spacing: var(--tracking-display);
+}
+
+.logoBooke {
+  color: var(--text-strong);
+}
+
+.logoPaid {
+  color: var(--color-primary);
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) var(--gutter) var(--space-16);
+}
+
+.column {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
