@@ -28,6 +28,7 @@
   justify-content: space-between;
   background-color: var(--foreground);
   padding: 120px 60px;
+  box-sizing: border-box;
 }
 
 .intro {
@@ -78,6 +79,7 @@
   padding: 0 16px;
   border-radius: 128px;
   border: 1px solid transparent;
+  box-sizing: border-box;
   transition: 0.2s;
   cursor: pointer;
   width: fit-content;

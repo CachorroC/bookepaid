@@ -25,8 +25,8 @@ const confirmSchema = z.object({
 /**
  * Bulk-creates `Plate` + `Ingredient` rows for the caller's business from
  * the (possibly user-edited) proposed-plates array — independent of
- * whether those plates came from a real Anthropic call or a hand-crafted
- * test payload (this route has no Anthropic/Storage dependency and is
+ * whether those plates came from a real Gemini call or a hand-crafted
+ * test payload (this route has no Gemini/Storage dependency and is
  * fully verifiable without live credentials).
  */
 export async function POST(request: Request) {

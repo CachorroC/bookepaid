@@ -45,7 +45,7 @@ export function LoadingStep({
       </div>
       <p className={styles.message}>Proposing a starter menu…</p>
       <p className={styles.hint}>
-        Claude is reading through the details and drafting dishes with
+        Gemini is reading through the details and drafting dishes with
         realistic ingredients. This usually takes a few seconds.
       </p>
       <div

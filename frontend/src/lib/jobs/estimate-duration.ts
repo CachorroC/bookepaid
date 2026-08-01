@@ -1,7 +1,7 @@
 /**
  * Heuristic duration estimates for the client-side timed progress UI
  * (§B.4 of the implementation plan). The server has no genuine sub-stage
- * signal for a single Claude call, so `estimatedDurationMs` is purely a
+ * signal for a single Gemini call, so `estimatedDurationMs` is purely a
  * number the client renders a progress bar against, snapping to complete
  * the instant the real job result lands.
  */

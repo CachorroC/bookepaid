@@ -4,7 +4,7 @@ import {
   extractPlatesFromMenu,
   generatePlatesForRestaurantType,
   type ProposedPlate,
-} from "#@/lib/anthropic";
+} from "#@/lib/genai";
 import { prisma } from "#@/lib/prisma";
 import { uploadFile } from "#@/lib/supabase-storage";
 
@@ -28,7 +28,7 @@ export interface OnboardingJobFilePayload {
  * this registry, and `processOnboardingJob` both (1) fires a best-effort
  * Storage upload — for real persistence once real credentials exist, never
  * blocking or failing the job if it errors — and (2) uses the in-memory
- * bytes directly for the Anthropic call, independent of whether the Storage
+ * bytes directly for the Gemini call, independent of whether the Storage
  * upload succeeded. S6 (invoice upload) should revisit whether to make the
  * Storage round-trip the primary path once Storage is live-testable.
  */
@@ -68,7 +68,7 @@ export async function processOnboardingJob(jobId: string): Promise<void> {
       pendingFilePayloads.delete(jobId);
 
       // Best-effort Storage persistence — see the DESIGN CHOICE note above.
-      // Failure here must never fail the job; the Anthropic call below uses
+      // Failure here must never fail the job; the Gemini call below uses
       // the in-memory bytes regardless.
       try {
         const uploaded = await uploadFile(job.businessId, filePayload);

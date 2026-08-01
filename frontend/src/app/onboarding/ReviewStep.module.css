@@ -82,6 +82,7 @@
   background: var(--surface-page);
   color: var(--text-strong);
   padding: 0 var(--space-2);
+  box-sizing: border-box;
   font: inherit;
   text-align: right;
 }
