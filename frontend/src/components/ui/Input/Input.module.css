@@ -1,0 +1,57 @@
+.wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--icon-md);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  height: var(--control-height-md);
+  padding-inline: var(--control-padding-x);
+  background: var(--surface-card);
+  border: var(--control-border) solid var(--border-default);
+  border-radius: var(--radius-input);
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  transition: var(--transition-control);
+}
+
+.input::placeholder {
+  color: var(--text-subtle);
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-negative);
+}
+.input[aria-invalid="true"]:focus-visible {
+  box-shadow: var(--shadow-focus-negative);
+}
+
+.input:disabled {
+  background: var(--surface-disabled);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.hasIcon {
+  padding-left: calc(var(--control-padding-x) + var(--icon-md) + var(--space-2));
+}

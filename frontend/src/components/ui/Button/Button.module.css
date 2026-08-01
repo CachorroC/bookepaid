@@ -1,0 +1,92 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-weight: var(--button-weight);
+  cursor: pointer;
+  transition: var(--transition-control), transform var(--dur-fast) var(--ease-out);
+  white-space: nowrap;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.lg {
+  height: var(--control-height-lg);
+  padding-inline: var(--control-padding-x);
+  font-size: var(--type-body-lg-size);
+  border-radius: var(--radius-control);
+}
+.sm {
+  height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--type-body-sm-size);
+}
+
+.block {
+  width: 100%;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: var(--color-primary-on);
+  box-shadow: var(--shadow-1);
+}
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+.primary:active:not(:disabled) {
+  background: var(--color-primary-active);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--text-body);
+  border-color: var(--border-default);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+
+.segment {
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+.segment:hover:not(:disabled) {
+  color: var(--text-strong);
+}
+.segment.active {
+  background: var(--surface-card);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-1);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin var(--dur-slower) linear infinite;
+}
+
+.labelLoading {
+  opacity: 0.85;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

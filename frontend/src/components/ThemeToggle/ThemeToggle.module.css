@@ -1,0 +1,17 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-body);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+.toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}

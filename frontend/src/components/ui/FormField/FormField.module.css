@@ -1,0 +1,27 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.label {
+  font-size: var(--type-body-sm-size);
+  font-weight: var(--fw-medium);
+  color: var(--text-strong);
+}
+
+.required {
+  color: var(--color-negative);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  color: var(--color-negative);
+}
