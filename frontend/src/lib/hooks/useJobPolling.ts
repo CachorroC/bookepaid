@@ -77,18 +77,18 @@ export function useJobPolling<T = unknown>(
   // Refs must be written in an effect, not during render.
   const callbacksRef = useRef( {
     onDone,
-    onFailed 
+    onFailed
   } );
   useEffect(
     () => {
       callbacksRef.current = {
         onDone,
-        onFailed 
+        onFailed
       };
     }, [
       onDone,
       onFailed
-    ] 
+    ]
   );
 
   const [
@@ -134,7 +134,7 @@ export function useJobPolling<T = unknown>(
           const response = await fetch(
             `${ jobsBasePath }/${ jobId }`, {
               cache: 'no-store',
-            } 
+            }
           );
 
           if ( !response.ok ) {
@@ -241,7 +241,7 @@ export function useJobPolling<T = unknown>(
       intervalId = setInterval(
         () => {
           void poll();
-        }, intervalMs 
+        }, intervalMs
       );
 
       return () => {
@@ -256,7 +256,7 @@ export function useJobPolling<T = unknown>(
       intervalMs,
       timeoutMs,
       jobsBasePath
-    ] 
+    ]
   );
 
   return snapshot;

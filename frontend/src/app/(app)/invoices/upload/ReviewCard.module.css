@@ -1,0 +1,115 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--text-strong);
+  font-size: var(--fs-18);
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  margin: 0;
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: var(--fs-14);
+  text-align: center;
+  padding: var(--space-8) 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+
+.table th {
+  text-align: left;
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.cellInput {
+  width: 100%;
+  min-width: 140px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.cellInputSm {
+  width: 84px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.cellInput:hover,
+.cellInputSm:hover,
+.cellInput:focus,
+.cellInputSm:focus {
+  border-color: var(--border-default);
+  outline: none;
+}
+
+.deleteButton {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  padding: var(--space-1);
+}
+
+.deleteButton:hover {
+  color: var(--color-negative);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

@@ -1,8 +1,8 @@
-import "server-only";
+import 'server-only';
 
-import { randomUUID } from "node:crypto";
+import { randomUUID } from 'node:crypto';
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * Supabase Storage client (service-role key — server-only, never exposed to
@@ -18,43 +18,55 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 let client: SupabaseClient | null = null;
 
 function getSupabaseAdminClient(): SupabaseClient {
-  if (!client) {
+  if ( !client ) {
     const url = process.env.SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !serviceRoleKey) {
-      throw new Error(
-        "SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not configured.",
-      );
+
+    if ( !url || !serviceRoleKey ) {
+      throw new Error( 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not configured.', );
     }
-    client = createClient(url, serviceRoleKey, {
-      auth: { persistSession: false },
-    });
+
+    client = createClient(
+      url, serviceRoleKey, {
+        auth: {
+          persistSession: false 
+        },
+      } 
+    );
   }
+
   return client;
 }
 
 export interface UploadableFile {
-  buffer: Buffer;
+  buffer  : Buffer;
   filename: string;
   mimeType: string;
 }
 
 export interface UploadedFileLocation {
-  path: string;
+  path  : string;
   bucket: string;
 }
 
 /** Strips path-traversal and filesystem-unsafe characters from a filename. */
-function sanitizeFilename(filename: string): string {
-  const base = filename.split(/[/\\]/).pop() ?? "file";
-  return base.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "file";
+function sanitizeFilename( filename: string ): string {
+  const base = filename.split( /[/\\]/ )
+    .pop() ?? 'file';
+
+  return base.replace(
+    /[^a-zA-Z0-9._-]/g, '_' 
+  )
+    .slice( -120 ) || 'file';
 }
 
 function requireBucket(): string {
   const bucket = process.env.SUPABASE_STORAGE_BUCKET;
-  if (!bucket) {
-    throw new Error("SUPABASE_STORAGE_BUCKET is not configured.");
+
+  if ( !bucket ) {
+    throw new Error( 'SUPABASE_STORAGE_BUCKET is not configured.' );
   }
+
   return bucket;
 }
 
@@ -67,23 +79,31 @@ function requireBucket(): string {
 export async function uploadFile(
   businessId: string,
   file: UploadableFile,
+  category: 'onboarding' | 'invoices' = 'onboarding',
 ): Promise<UploadedFileLocation> {
   const bucket = requireBucket();
-  const path = `${businessId}/onboarding/${Date.now()}-${randomUUID()}-${sanitizeFilename(file.filename)}`;
+  const path = `${ businessId }/${ category }/${ Date.now() }-${ randomUUID() }-${ sanitizeFilename( file.filename ) }`;
 
   const supabase = getSupabaseAdminClient();
-  const { error } = await supabase.storage
-    .from(bucket)
-    .upload(path, file.buffer, {
-      contentType: file.mimeType,
-      upsert: false,
-    });
+  const {
+    error 
+  } = await supabase.storage
+    .from( bucket )
+    .upload(
+      path, file.buffer, {
+        contentType: file.mimeType,
+        upsert     : false,
+      } 
+    );
 
-  if (error) {
-    throw new Error(`Supabase Storage upload failed: ${error.message}`);
+  if ( error ) {
+    throw new Error( `Supabase Storage upload failed: ${ error.message }` );
   }
 
-  return { path, bucket };
+  return {
+    path,
+    bucket 
+  };
 }
 
 /** Downloads a previously-uploaded file back into memory. */
@@ -92,14 +112,16 @@ export async function downloadFile(
   path: string,
 ): Promise<Buffer> {
   const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase.storage.from(bucket).download(path);
+  const {
+    data, error 
+  } = await supabase.storage.from( bucket )
+    .download( path );
 
-  if (error || !data) {
-    throw new Error(
-      `Supabase Storage download failed: ${error?.message ?? "no data returned"}`,
-    );
+  if ( error || !data ) {
+    throw new Error( `Supabase Storage download failed: ${ error?.message ?? 'no data returned' }`, );
   }
 
   const arrayBuffer = await data.arrayBuffer();
-  return Buffer.from(arrayBuffer);
+
+  return Buffer.from( arrayBuffer );
 }

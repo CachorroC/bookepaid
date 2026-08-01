@@ -18,7 +18,7 @@ let client: GoogleGenAI | null = null;
 export function getGenAIClient(): GoogleGenAI {
   if ( !client ) {
     client = new GoogleGenAI( {
-      apiKey: process.env.GEMINI_API_KEY 
+      apiKey: process.env.GEMINI_API_KEY
     } );
   }
 
@@ -80,10 +80,10 @@ const PLATES_JSON_SCHEMA = {
         type      : 'object',
         properties: {
           name: {
-            type: 'string' 
+            type: 'string'
           },
           sellingPrice: {
-            type: 'number' 
+            type: 'number'
           },
           ingredients: {
             type : 'array',
@@ -91,10 +91,10 @@ const PLATES_JSON_SCHEMA = {
               type      : 'object',
               properties: {
                 description: {
-                  type: 'string' 
+                  type: 'string'
                 },
                 quantityKg: {
-                  type: 'number' 
+                  type: 'number'
                 },
               },
               required: [
@@ -145,7 +145,7 @@ function parsePlatesResponse( response: Awaited<ReturnType<GoogleGenAI['models']
     parsedJson = JSON.parse( text );
   } catch {
     throw new Error( `Could not parse Gemini's response as JSON: ${ text.slice(
-      0, 500 
+      0, 500
     ) }`, );
   }
 
@@ -191,74 +191,113 @@ Return a JSON object with a "plates" array. Each plate object must have:
 // ---------------------------------------------------------------------------
 
 export interface ExtractedLineItem {
-  description: string;
-  quantity: number;
-  unit: "kg" | "L" | "unit";
-  unitPrice: number;
-  total: number;
-  date: string;
+  description  : string;
+  quantity     : number;
+  unit         : 'kg' | 'L' | 'unit';
+  unitPrice    : number;
+  total        : number;
+  date         : string;
   invoiceNumber: string;
-  supplier: string;
-  category: "COGS" | "Packaging" | "Labour" | "Overhead" | "Other";
+  supplier     : string;
+  category     : 'COGS' | 'Packaging' | 'Labour' | 'Overhead' | 'Other';
 }
 
-const extractedLineItemSchema = z.object({
+const extractedLineItemSchema = z.object( {
   description: z.string(),
-  quantity: z.number(),
-  unit: z.enum(["kg", "L", "unit"]),
-  unitPrice: z.number(),
-  total: z.number(),
-  date: z.string(),
+  quantity   : z.number(),
+  unit       : z.enum( [
+    'kg',
+    'L',
+    'unit'
+  ] ),
+  unitPrice    : z.number(),
+  total        : z.number(),
+  date         : z.string(),
   invoiceNumber: z.string(),
-  supplier: z.string(),
-  category: z.enum(["COGS", "Packaging", "Labour", "Overhead", "Other"]),
-});
+  supplier     : z.string(),
+  category     : z.enum( [
+    'COGS',
+    'Packaging',
+    'Labour',
+    'Overhead',
+    'Other'
+  ] ),
+} );
 
-const extractedInvoiceResponseSchema = z.object({
-  lineItems: z.array(extractedLineItemSchema),
-});
+const extractedInvoiceResponseSchema = z.object( {
+  lineItems: z.array( extractedLineItemSchema ),
+} );
 
 /**
  * JSON Schema counterpart of `extractedInvoiceResponseSchema`, mirroring
  * `PLATES_JSON_SCHEMA`'s structured-output approach.
  */
 const INVOICE_JSON_SCHEMA = {
-  type: "object",
+  type      : 'object',
   properties: {
     lineItems: {
-      type: "array",
+      type : 'array',
       items: {
-        type: "object",
+        type      : 'object',
         properties: {
-          description: { type: "string" },
-          quantity: { type: "number" },
-          unit: { type: "string", enum: ["kg", "L", "unit"] },
-          unitPrice: { type: "number" },
-          total: { type: "number" },
-          date: { type: "string" },
-          invoiceNumber: { type: "string" },
-          supplier: { type: "string" },
+          description: {
+            type: 'string'
+          },
+          quantity: {
+            type: 'number'
+          },
+          unit: {
+            type: 'string',
+            enum: [
+              'kg',
+              'L',
+              'unit'
+            ]
+          },
+          unitPrice: {
+            type: 'number'
+          },
+          total: {
+            type: 'number'
+          },
+          date: {
+            type: 'string'
+          },
+          invoiceNumber: {
+            type: 'string'
+          },
+          supplier: {
+            type: 'string'
+          },
           category: {
-            type: "string",
-            enum: ["COGS", "Packaging", "Labour", "Overhead", "Other"],
+            type: 'string',
+            enum: [
+              'COGS',
+              'Packaging',
+              'Labour',
+              'Overhead',
+              'Other'
+            ],
           },
         },
         required: [
-          "description",
-          "quantity",
-          "unit",
-          "unitPrice",
-          "total",
-          "date",
-          "invoiceNumber",
-          "supplier",
-          "category",
+          'description',
+          'quantity',
+          'unit',
+          'unitPrice',
+          'total',
+          'date',
+          'invoiceNumber',
+          'supplier',
+          'category',
         ],
         additionalProperties: false,
       },
     },
   },
-  required: ["lineItems"],
+  required: [
+    'lineItems'
+  ],
   additionalProperties: false,
 } as const;
 
@@ -285,47 +324,50 @@ const INVOICE_EXTRACTION_PROMPT = `This is a supplier invoice (PDF or photo). Ex
   - "Other": anything that doesn't clearly fit the above.
 Repeat invoiceNumber, supplier, and date on every line item (they're the same for the whole invoice).`;
 
-async function extractLineItemsFromFilePart(
-  filePart: ReturnType<typeof createPartFromBase64>,
-): Promise<ExtractedLineItem[]> {
+async function extractLineItemsFromFilePart( filePart: ReturnType<typeof createPartFromBase64>, ): Promise<ExtractedLineItem[]> {
   const ai = getGenAIClient();
 
-  const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: [filePart, INVOICE_EXTRACTION_PROMPT],
+  const response = await ai.models.generateContent( {
+    model   : GEMINI_MODEL,
+    contents: [
+      filePart,
+      INVOICE_EXTRACTION_PROMPT
+    ],
     config: {
-      responseMimeType: "application/json",
+      responseMimeType  : 'application/json',
       responseJsonSchema: INVOICE_JSON_SCHEMA,
-      maxOutputTokens: MAX_TOKENS_EXTRACT,
+      maxOutputTokens   : MAX_TOKENS_EXTRACT,
     },
-  });
+  } );
 
-  const finishReason = response.candidates?.[0]?.finishReason;
-  if (finishReason && REFUSAL_FINISH_REASONS.has(finishReason)) {
-    throw new Error(
-      "Gemini declined to process this request (safety refusal).",
-    );
+  const finishReason = response.candidates?.[ 0 ]?.finishReason;
+
+  if ( finishReason && REFUSAL_FINISH_REASONS.has( finishReason ) ) {
+    throw new Error( 'Gemini declined to process this request (safety refusal).', );
   }
 
-  const text = response.text;
-  if (!text) {
-    throw new Error("Gemini's response contained no text content.");
+  const {
+    text
+  } = response;
+
+  if ( !text ) {
+    throw new Error( 'Gemini\'s response contained no text content.' );
   }
 
   let parsedJson: unknown;
+
   try {
-    parsedJson = JSON.parse(text);
+    parsedJson = JSON.parse( text );
   } catch {
-    throw new Error(
-      `Could not parse Gemini's response as JSON: ${text.slice(0, 500)}`,
-    );
+    throw new Error( `Could not parse Gemini's response as JSON: ${ text.slice(
+      0, 500
+    ) }`, );
   }
 
-  const validated = extractedInvoiceResponseSchema.safeParse(parsedJson);
-  if (!validated.success) {
-    throw new Error(
-      `Gemini's response didn't match the expected shape: ${validated.error.message}`,
-    );
+  const validated = extractedInvoiceResponseSchema.safeParse( parsedJson );
+
+  if ( !validated.success ) {
+    throw new Error( `Gemini's response didn't match the expected shape: ${ validated.error.message }`, );
   }
 
   return validated.data.lineItems;
@@ -341,9 +383,12 @@ export async function extractInvoiceLineItems(
   fileBytes: Buffer,
   mimeType: string,
 ): Promise<ExtractedLineItem[]> {
-  const base64Data = fileBytes.toString("base64");
-  const filePart = createPartFromBase64(base64Data, mimeType);
-  return extractLineItemsFromFilePart(filePart);
+  const base64Data = fileBytes.toString( 'base64' );
+  const filePart = createPartFromBase64(
+    base64Data, mimeType
+  );
+
+  return extractLineItemsFromFilePart( filePart );
 }
 
 export async function extractPlatesFromMenu(
@@ -353,7 +398,7 @@ export async function extractPlatesFromMenu(
   const ai = getGenAIClient();
   const base64Data = fileBytes.toString( 'base64' );
   const filePart = createPartFromBase64(
-    base64Data, mimeType 
+    base64Data, mimeType
   );
 
   const response = await ai.models.generateContent( {
@@ -368,7 +413,7 @@ Return a JSON object with a "plates" array. Each plate object must have:
 - ingredients (array): list of ingredient objects, each with:
   - description (string): ingredient name as it would appear on a supplier invoice
   - quantityKg (number): typical quantity in kg used per serving, be as realistic as possible (e.g. 0.15 for 150g)
-Only include food and drink items, skip descriptions, prices, and categories.`,
+Only include food and drink items, skip descriptions and categories.`,
     ],
     config: {
       responseMimeType  : 'application/json',

@@ -1,10 +1,11 @@
-import "server-only";
+import 'server-only';
 
-import { extractInvoiceLineItems, type ExtractedLineItem } from "#@/lib/genai";
-import { prisma } from "#@/lib/prisma";
+import type { Prisma } from '#@/generated/prisma/client';
+import { extractInvoiceLineItems, type ExtractedLineItem } from '#@/lib/genai';
+import { prisma } from '#@/lib/prisma';
 
 export interface InvoiceJobFilePayload {
-  buffer: Buffer;
+  buffer  : Buffer;
   mimeType: string;
 }
 
@@ -27,7 +28,9 @@ export function registerPendingInvoiceFilePayload(
   jobId: string,
   payload: InvoiceJobFilePayload,
 ): void {
-  pendingFilePayloads.set(jobId, payload);
+  pendingFilePayloads.set(
+    jobId, payload 
+  );
 }
 
 export interface InvoiceJobResult {
@@ -40,55 +43,79 @@ export interface InvoiceJobResult {
  * (`errorMessage`). Intended to be invoked from `after()` so the triggering
  * request has already responded with `202 {jobId}`.
  */
-export async function processInvoiceJob(jobId: string): Promise<void> {
-  const job = await prisma.invoiceJob.findUnique({ where: { id: jobId } });
-  if (!job) {
-    pendingFilePayloads.delete(jobId);
+export async function processInvoiceJob( jobId: string ): Promise<void> {
+  const job = await prisma.invoiceJob.findUnique( {
+    where: {
+      id: jobId 
+    } 
+  } );
+
+  if ( !job ) {
+    pendingFilePayloads.delete( jobId );
+
     return;
   }
 
-  await prisma.invoiceJob.update({
-    where: { id: jobId },
-    data: { status: "PROCESSING", startedAt: new Date() },
-  });
+  await prisma.invoiceJob.update( {
+    where: {
+      id: jobId 
+    },
+    data: {
+      status   : 'PROCESSING',
+      startedAt: new Date() 
+    },
+  } );
 
   try {
-    const filePayload = pendingFilePayloads.get(jobId);
-    if (!filePayload) {
-      throw new Error("Missing uploaded file bytes for this job.");
+    const filePayload = pendingFilePayloads.get( jobId );
+
+    if ( !filePayload ) {
+      throw new Error( 'Missing uploaded file bytes for this job.' );
     }
-    pendingFilePayloads.delete(jobId);
+
+    pendingFilePayloads.delete( jobId );
 
     const lineItems = await extractInvoiceLineItems(
       filePayload.buffer,
       filePayload.mimeType,
     );
 
-    const result: InvoiceJobResult = { lineItems };
+    // Cast needed since `InvoiceJobResult`/`ExtractedLineItem` are named
+    // interfaces (no index signature), which Prisma's `InputJsonValue`
+    // requires structurally — the underlying value is plain JSON regardless.
+    const result = {
+      lineItems 
+    } satisfies InvoiceJobResult as unknown as Prisma.InputJsonValue;
 
-    await prisma.invoiceJob.update({
-      where: { id: jobId },
+    await prisma.invoiceJob.update( {
+      where: {
+        id: jobId 
+      },
       data: {
-        status: "DONE",
-        finishedAt: new Date(),
-        resultJson: result,
+        status      : 'DONE',
+        finishedAt  : new Date(),
+        resultJson  : result,
         errorMessage: null,
       },
-    });
-  } catch (error) {
-    pendingFilePayloads.delete(jobId);
-    const message =
-      error instanceof Error
+    } );
+  } catch ( error ) {
+    pendingFilePayloads.delete( jobId );
+    const message
+      = error instanceof Error
         ? error.message
-        : "Unknown error while reading the invoice.";
-    console.error(`[processInvoiceJob] Job ${jobId} failed:`, error);
-    await prisma.invoiceJob.update({
-      where: { id: jobId },
+        : 'Unknown error while reading the invoice.';
+    console.error(
+      `[processInvoiceJob] Job ${ jobId } failed:`, error 
+    );
+    await prisma.invoiceJob.update( {
+      where: {
+        id: jobId 
+      },
       data: {
-        status: "FAILED",
-        finishedAt: new Date(),
+        status      : 'FAILED',
+        finishedAt  : new Date(),
         errorMessage: message,
       },
-    });
+    } );
   }
 }
